@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Executivo 2026 | MG Freios + DMMG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0d0f18; --surface:#151828; --surface2:#1c2035; --surface3:#222640;
+  --border:#272c47; --border2:#303660;
+  --accent:#4f8ef7; --green:#22c55e; --red:#ef4444; --yellow:#f59e0b;
+  --teal:#14b8a6; --purple:#a855f7; --orange:#f97316;
+  --text:#e8eaf6; --muted:#8892b0; --muted2:#5c6690;
+  --mg:#4f8ef7; --dmmg:#14b8a6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#151828,#1c2035);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header-left h1{font-size:20px;font-weight:800;letter-spacing:.3px}
+.header-left h1 span{color:var(--accent)}
+.header-left p{color:var(--muted);font-size:12px;margin-top:3px}
+.badges{display:flex;gap:10px;align-items:center}
+.badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--muted);white-space:nowrap}
+.badge.ok{border-color:var(--green);color:var(--green)}
+
+/* ── TAB BAR ── */
+.tabbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;gap:4px;position:sticky;top:65px;z-index:99}
+.tab{padding:14px 22px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;user-select:none}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.tab.t-mar.active{border-bottom-color:var(--purple)}
+.tab.t-abr.active{border-bottom-color:var(--teal)}
+.tab.t-mai.active{border-bottom-color:var(--accent)}
+.tab.t-cmp.active{border-bottom-color:var(--yellow)}
+
+/* ── PAGES ── */
+.page{display:none;padding:28px 32px 48px;max-width:1600px;margin:0 auto}
+.page.active{display:block}
+
+/* ── SECTION TITLE ── */
+.sec{font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:12px;margin-top:28px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.sec:first-child{margin-top:0}
+
+/* ── GRIDS ── */
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+.mt{margin-top:16px}
+
+/* ── KPI CARD ── */
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi:hover{border-color:var(--border2)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
+.kpi.c-blue::before{background:var(--accent)}
+.kpi.c-green::before{background:var(--green)}
+.kpi.c-red::before{background:var(--red)}
+.kpi.c-teal::before{background:var(--teal)}
+.kpi.c-yellow::before{background:var(--yellow)}
+.kpi.c-purple::before{background:var(--purple)}
+.kpi.c-orange::before{background:var(--orange)}
+.kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted)}
+.kpi-val{font-size:22px;font-weight:800;margin:7px 0 4px;line-height:1}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px}
+.delta.up{background:rgba(34,197,94,.12);color:var(--green)}
+.delta.dn{background:rgba(239,68,68,.12);color:var(--red)}
+.delta.wn{background:rgba(245,158,11,.12);color:var(--yellow)}
+.delta.nt{background:rgba(136,146,176,.1);color:var(--muted)}
+
+/* ── CHART CARD ── */
+.cc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px}
+.cc h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.cc .sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+
+/* ── DONUT ── */
+.donut-wrap{position:relative}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);text-align:center;pointer-events:none}
+.donut-center .dv{font-size:22px;font-weight:800}
+.donut-center .dl{font-size:10px;color:var(--muted)}
+
+/* ── COMPANY CARDS ── */
+.co{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.co.mg{border-top:3px solid var(--mg)}
+.co.dm{border-top:3px solid var(--teal)}
+.co h3{font-size:15px;font-weight:800;margin-bottom:14px}
+.co.mg h3{color:var(--mg)}
+.co.dm h3{color:var(--teal)}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sr .sl{font-size:11px;color:var(--muted)}
+.sr .sv{font-size:13px;font-weight:700}
+
+/* ── META BARS ── */
+.meta-row{margin-bottom:14px}
+.meta-row label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:5px}
+.meta-row label strong{color:var(--text)}
+.meta-track{background:var(--surface2);border-radius:6px;height:9px;overflow:hidden}
+.meta-fill{height:100%;border-radius:6px}
+.mf-ok{background:var(--green)}
+.mf-wn{background:var(--yellow)}
+.mf-dn{background:var(--red)}
+.mf-tl{background:var(--teal)}
+
+/* ── ALERT ── */
+.alert{border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start}
+.alert.red{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25)}
+.alert.yellow{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)}
+.alert.green{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2)}
+.alert.blue{background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.2)}
+.alert .ai{font-size:20px;flex-shrink:0;margin-top:1px}
+.alert p{font-size:12px;line-height:1.6;color:var(--muted)}
+.alert p strong{color:var(--text)}
+
+/* ── TABLE ── */
+.rt{width:100%;border-collapse:collapse}
+.rt th{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:0 8px 10px;text-align:left;border-bottom:1px solid var(--border)}
+.rt td{padding:8px 8px;font-size:12px;border-bottom:1px solid rgba(39,44,71,.7);vertical-align:middle}
+.rt tr:last-child td{border-bottom:none}
+.rn{color:var(--muted2);font-size:11px;font-weight:700;width:20px}
+.bar-cell{display:flex;align-items:center;gap:7px}
+.bar{height:5px;border-radius:3px;min-width:3px}
+
+/* ── CASH TABLE ── */
+.cash{display:flex;flex-direction:column;gap:8px}
+.ci{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--surface2);border-radius:8px}
+.ci .cl{font-size:12px;color:var(--muted)}
+.ci .cv{font-size:13px;font-weight:700}
+.ci.hi{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2)}
+.ci.hi2{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.18)}
+
+/* ── INSIGHT CARDS ── */
+.ic{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.ic .ih{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ic .ii{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ic .it{font-size:13px;font-weight:700}
+.ic .ib{font-size:12px;color:var(--muted);line-height:1.65}
+.ic .ib strong{color:var(--text)}
+.ic-red .ii{background:rgba(239,68,68,.14)}
+.ic-green .ii{background:rgba(34,197,94,.14)}
+.ic-yellow .ii{background:rgba(245,158,11,.14)}
+.ic-blue .ii{background:rgba(79,142,247,.14)}
+.ic-teal .ii{background:rgba(20,184,166,.14)}
+.ic-purple .ii{background:rgba(168,85,247,.14)}
+.ic-orange .ii{background:rgba(249,115,22,.14)}
+
+/* ── COMPARATIVO ── */
+.cmp-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2px}
+.cmp-row.header-row{background:var(--surface2)}
+.cmp-cell{padding:10px 16px;font-size:12px;border-right:1px solid var(--border)}
+.cmp-cell:last-child{border-right:none}
+.cmp-cell.lbl{color:var(--muted)}
+.cmp-cell.num{font-weight:700;text-align:right}
+.cmp-cell.hdr{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);text-align:right}
+
+/* ── REC CARD ── */
+.rc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;gap:14px}
+.rc-num{font-size:30px;font-weight:900;color:var(--border2);flex-shrink:0;line-height:1.1}
+.rc-title{font-size:13px;font-weight:700;margin-bottom:5px}
+.rc-body{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ── DIVISION TABLE ── */
+.div-scroll{max-height:340px;overflow-y:auto}
+.div-scroll::-webkit-scrollbar{width:4px}
+.div-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── TREND ARROW ── */
+.arr{font-size:13px;font-weight:800}
+.arr.up{color:var(--green)}
+.arr.dn{color:var(--red)}
+.arr.eq{color:var(--muted)}
+
+/* ── FOOTER ── */
+.footer{padding:20px 32px;border-top:1px solid var(--border);display:flex;justify-content:space-between;color:var(--muted2);font-size:11px;margin-top:32px}
+
+/* ── PERIOD BADGE ── */
+.period-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:20px}
+.pb-abr{background:rgba(20,184,166,.12);color:var(--teal);border:1px solid rgba(20,184,166,.3)}
+.pb-mai{background:rgba(79,142,247,.12);color:var(--accent);border:1px solid rgba(79,142,247,.3)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>📊 Dashboard Executivo — <span>MG Freios</span> &amp; DMMG (TECMG)</h1>
+    <p>Fechamento Mensal · Exercício 2026 · Jan–Mai acumulado</p>
+  </div>
+  <div class="badges">
+    <div class="badge ok">● Dados confirmados</div>
+    <div class="badge">Mar + Abr + Mai / 2026</div>
+    <div class="badge">3 meses disponíveis</div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tabbar">
+  <div class="tab active" onclick="showTab('visao')">🏠 Visão Geral</div>
+  <div class="tab t-mar" onclick="showTab('mar')">📅 Março 2026</div>
+  <div class="tab t-abr" onclick="showTab('abr')">📅 Abril 2026</div>
+  <div class="tab t-mai" onclick="showTab('mai')">📅 Maio 2026</div>
+  <div class="tab t-cmp" onclick="showTab('cmp')">📊 Comparativo & Insights</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 1 — VISÃO GERAL
+══════════════════════════════════════════════════════ -->
+<div class="page active" id="page-visao">
+
+  <div class="sec">Resumo Executivo Consolidado — Jan a Mai 2026</div>
+
+  <div class="alert yellow">
+    <div class="ai">⚠️</div>
+    <p><strong>Sinal de alerta em maio:</strong> Após pico de R$ 3,69M em março, o faturamento caiu para R$ 2,91M em maio (−21%). A DMMG recuou −33,9% MoM. Carteira de pedidos despencou de R$ 1,27M para R$ 300K. Ação comercial urgente necessária para o 2º semestre.</p>
+  </div>
+
+  <div class="g5">
+    <div class="kpi c-blue">
+      <div class="kpi-lbl">Fat. Consolidado Mai/26</div>
+      <div class="kpi-val">R$ 2,91M</div>
+      <div class="kpi-sub">R$ 2.910.310,67</div>
+      <div class="delta dn">▼ −10,6% vs Abr/26</div>
+    </div>
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">Fat. Consolidado Abr/26</div>
+      <div class="kpi-val">R$ 3,26M</div>
+      <div class="kpi-sub">R$ 3.255.036,11</div>
+      <div class="delta up">▲ +15,65% YTD até Abr</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">Acumulado YTD Jan–Mai</div>
+      <div class="kpi-val">R$ 15,21M</div>
+      <div class="kpi-sub">vs R$ 14,19M em 2025</div>
+      <div class="delta up">▲ +7,19% YTD</div>
+    </div>
+    <div class="kpi c-red">
+      <div class="kpi-lbl">Meta 2026 Consolidada</div>
+      <div class="kpi-val">89%</div>
+      <div class="kpi-sub">Gap: R$ 1,97M · Meta: R$ 17,18M</div>
+      <div class="delta dn">▼ −11% vs meta crescimento</div>
+    </div>
+    <div class="kpi c-yellow">
+      <div class="kpi-lbl">Carteira Pedidos Mai/26</div>
+      <div class="kpi-val">R$ 300K</div>
+      <div class="kpi-sub">Queda de 76% vs Abr (R$ 1,27M)</div>
+      <div class="delta dn">▼ Risco Imediato</div>
+    </div>
+  </div>
+
+  <div class="g4 mt">
+    <div class="kpi c-blue">
+      <div class="kpi-lbl">MG Freios YTD</div>
+      <div class="kpi-val">R$ 9,88M</div>
+      <div class="kpi-sub">Meta: R$ 12,38M · 80%</div>
+      <div class="delta dn">▼ −5,14% vs 2025</div>
+    </div>
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">DMMG YTD</div>
+      <div class="kpi-val">R$ 5,33M</div>
+      <div class="kpi-sub">Meta: R$ 4,80M · 111%</div>
+      <div class="delta up">▲ +41,30% vs 2025</div>
+    </div>
+    <div class="kpi c-purple">
+      <div class="kpi-lbl">A Receber Mai/26</div>
+      <div class="kpi-val">R$ 7,59M</div>
+      <div class="kpi-sub">≈ 2,6 meses de faturamento</div>
+      <div class="delta wn">⚠ Atenção ao PMR</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">Caixa Mai/26</div>
+      <div class="kpi-val">R$ 1,08M</div>
+      <div class="kpi-sub">C/C: R$572K + Aplic: R$509K</div>
+      <div class="delta up">▲ Melhor patamar do ano</div>
+    </div>
+  </div>
+
+  <div class="sec">Evolução do Faturamento — Jan/2025 a Mai/2026</div>
+  <div class="g21">
+    <div class="cc">
+      <h3>Faturamento Mensal Consolidado (MG Freios + DMMG)</h3>
+      <div class="sub">Empilhado por empresa — 10 meses comparados</div>
+      <canvas id="c-geral-fat" height="200"></canvas>
+    </div>
+    <div class="cc">
+      <h3>Mix de Receita — Comparativo</h3>
+      <div class="sub">Participação de cada empresa por mês</div>
+      <canvas id="c-mix" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="sec">Meta × Realizado — Acumulado Jan–Mai 2026</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Atingimento de Meta (% da meta anual pró-rata)</h3>
+      <div class="sub">Posição atual vs meta acumulada esperada</div>
+      <div style="margin-top:8px">
+        <div class="meta-row">
+          <label><span>Consolidado</span><strong style="color:var(--yellow)">89% · Gap R$ 1,97M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-wn" style="width:89%"></div></div>
+        </div>
+        <div class="meta-row">
+          <label><span>MG Freios</span><strong style="color:var(--red)">80% · Gap R$ 2,49M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-dn" style="width:80%"></div></div>
+        </div>
+        <div class="meta-row" style="margin-bottom:0">
+          <label><span>DMMG</span><strong style="color:var(--teal)">111% ✓ Superou!</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-tl" style="width:100%"></div></div>
+        </div>
+      </div>
+      <canvas id="c-meta-geral" height="150" style="margin-top:18px"></canvas>
+    </div>
+    <div class="cc">
+      <h3>Posição de Caixa — Histórico (Abr/25 a Mai/26)</h3>
+      <div class="sub">Conta corrente + aplicações financeiras</div>
+      <canvas id="c-caixa-geral" height="240"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 2 — MARÇO 2026
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-mar">
+
+  <div class="period-badge" style="background:rgba(168,85,247,.12);color:var(--purple);border:1px solid rgba(168,85,247,.3)">📅 Fechamento Março / 2026</div>
+
+  <div class="alert green">
+    <div class="ai">🏆</div>
+    <p><strong>Pico do ano:</strong> Março foi o mês de maior faturamento consolidado de 2026 — R$ 3,69M. A DMMG atingiu R$ 1,40M, seu maior valor do período, impulsionando o YTD para +18,05%. A MG Freios apresentou leve retração acumulada (−1,87% YTD), mas com faturamento mensal robusto. Canal de exportação (Expansão Internacional) liderou as vendas.</p>
+  </div>
+
+  <div class="sec">KPIs do Mês — Março 2026</div>
+  <div class="g5">
+    <div class="kpi c-purple">
+      <div class="kpi-lbl">Faturamento Total</div>
+      <div class="kpi-val">R$ 3,69M</div>
+      <div class="kpi-sub">R$ 3.692.216,80</div>
+      <div class="delta up">▲ Melhor mês de 2026</div>
+    </div>
+    <div class="kpi c-blue">
+      <div class="kpi-lbl">MG Freios</div>
+      <div class="kpi-val">R$ 2,29M</div>
+      <div class="kpi-sub">62,0% do total · c/ especiais</div>
+      <div class="delta nt">Espec.: R$ 64K</div>
+    </div>
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">DMMG</div>
+      <div class="kpi-val">R$ 1,40M</div>
+      <div class="kpi-sub">38,0% do total</div>
+      <div class="delta up">▲ Recorde no período</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">Vendas MG Freios</div>
+      <div class="kpi-val">R$ 2,29M</div>
+      <div class="kpi-sub">R$ 2.292.369,98 · por canal</div>
+      <div class="delta up">▲ 38 canais ativos</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">Caixa</div>
+      <div class="kpi-val">R$ 788K</div>
+      <div class="kpi-sub">C/C R$388K + Aplic R$400K</div>
+      <div class="delta up">▲ +310% vs Fev/26</div>
+    </div>
+  </div>
+
+  <div class="g4 mt">
+    <div class="kpi c-green">
+      <div class="kpi-lbl">YTD Crescimento Geral</div>
+      <div class="kpi-val">+18,05%</div>
+      <div class="kpi-sub">Jan–Mar 2026 vs 2025</div>
+      <div class="delta up">▲ R$ 9,04M acumulado</div>
+    </div>
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">DMMG YTD Jan–Mar</div>
+      <div class="kpi-val">+80,66%</div>
+      <div class="kpi-sub">R$ 3,34M vs R$ 1,85M</div>
+      <div class="delta up">▲ 116% da meta</div>
+    </div>
+    <div class="kpi c-yellow">
+      <div class="kpi-lbl">MG Freios YTD Jan–Mar</div>
+      <div class="kpi-val">−1,87%</div>
+      <div class="kpi-sub">R$ 5,70M vs R$ 5,81M</div>
+      <div class="delta wn">▼ Leve retração — atenção</div>
+    </div>
+    <div class="kpi c-yellow">
+      <div class="kpi-lbl">Compras do Mês</div>
+      <div class="kpi-val">R$ 1,22M</div>
+      <div class="kpi-sub">733 compras · Pedidos: R$1,34M</div>
+      <div class="delta nt">Média 12M: R$1,62M</div>
+    </div>
+  </div>
+
+  <div class="sec">Meta × Realizado — Jan–Mar/2026</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Meta × Realizado Jan–Mar/2026</h3>
+      <div class="sub">% atingido da meta anual pró-rata (3/12)</div>
+      <div style="margin-top:12px">
+        <div class="meta-row">
+          <label><span>Consolidado</span><strong style="color:var(--yellow)">88% · Gap R$ 1,26M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-wn" style="width:88%"></div></div>
+        </div>
+        <div class="meta-row">
+          <label><span>MG Freios</span><strong style="color:var(--red)">77% · Gap R$ 1,72M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-dn" style="width:77%"></div></div>
+        </div>
+        <div class="meta-row" style="margin-bottom:0">
+          <label><span>DMMG</span><strong style="color:var(--teal)">116% ✓ Superou!</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-tl" style="width:100%"></div></div>
+        </div>
+      </div>
+      <canvas id="c-meta-mar" height="150" style="margin-top:18px"></canvas>
+    </div>
+    <div class="cc">
+      <h3>Mix de Receita — Março 2026</h3>
+      <div class="sub">Participação por empresa no mês</div>
+      <div class="donut-wrap">
+        <canvas id="c-donut-mar" height="210"></canvas>
+        <div class="donut-center"><div class="dv" style="color:var(--purple)">62,0%</div><div class="dl">MG Freios</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Detalhamento por Empresa</div>
+  <div class="g2">
+    <div class="co mg">
+      <h3>🔵 MG Freios — Março 2026</h3>
+      <div class="sr"><span class="sl">Faturamento Total (com especiais)</span><span class="sv">R$ 2.290.820,86</span></div>
+      <div class="sr"><span class="sl">Produtos MG Freios</span><span class="sv">R$ 2.226.547,86</span></div>
+      <div class="sr"><span class="sl">Produtos Especiais</span><span class="sv">R$ 64.273,00</span></div>
+      <div class="sr"><span class="sl">Vendas por Canal</span><span class="sv">R$ 2.292.369,98</span></div>
+      <div class="sr"><span class="sl">YTD Crescimento (Jan–Mar)</span><span class="sv" style="color:var(--yellow)">−1,87%</span></div>
+      <div class="sr"><span class="sl">Atingimento Meta Anual</span><span class="sv" style="color:var(--red)">77%</span></div>
+      <div class="sr"><span class="sl">Participação no faturamento</span><span class="sv">62,0%</span></div>
+      <div class="sr"><span class="sl">Top divisão: Pinça de freio</span><span class="sv">R$ 795.169 (34,7%)</span></div>
+      <div class="sr"><span class="sl">Top canal: Expansão Internacional</span><span class="sv">R$ 267.347 (11,7%)</span></div>
+    </div>
+    <div class="co dm">
+      <h3>🟢 DMMG — Março 2026</h3>
+      <div class="sr"><span class="sl">Faturamento do Mês</span><span class="sv" style="color:var(--teal)">R$ 1.401.395,94</span></div>
+      <div class="sr"><span class="sl">YTD Crescimento (Jan–Mar)</span><span class="sv" style="color:var(--teal)">+80,66%</span></div>
+      <div class="sr"><span class="sl">Atingimento Meta Anual</span><span class="sv" style="color:var(--teal)">116% ✓</span></div>
+      <div class="sr"><span class="sl">Participação no faturamento</span><span class="sv" style="color:var(--teal)">38,0%</span></div>
+      <div class="sr"><span class="sl">YTD Acumulado 2026</span><span class="sv">R$ 3.340.546,76</span></div>
+      <div class="sr"><span class="sl">YTD Acumulado 2025</span><span class="sv">R$ 1.849.055,35</span></div>
+      <div class="sr"><span class="sl">Média Mensal 2026 (Jan–Mar)</span><span class="sv">R$ 1.113.515,59</span></div>
+      <div class="sr"><span class="sl">Nota estratégica</span><span class="sv" style="color:var(--yellow);font-size:11px">Avaliar capacidade produtiva</span></div>
+    </div>
+  </div>
+
+  <div class="sec">Vendas por Canal — MG Freios · Março 2026</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Top 10 Canais de Venda — Março</h3>
+      <div class="sub">Faturamento por representante/canal</div>
+      <canvas id="c-canal-mar" height="230"></canvas>
+    </div>
+    <div class="cc">
+      <h3>Divisões de Produto — MG Freios (Jan–Mar/26)</h3>
+      <div class="sub">Acumulado por divisão de estoque</div>
+      <canvas id="c-div-mar" height="230"></canvas>
+    </div>
+  </div>
+
+  <div class="sec">Estoque e Compras — Março 2026</div>
+  <div class="g3">
+    <div class="kpi c-orange" style="grid-column:span 1">
+      <div class="kpi-lbl">Estoque (Custo Médio)</div>
+      <div class="kpi-val" style="font-size:18px">R$ 25,69M</div>
+      <div class="kpi-sub">R$ 25.685.592,01</div>
+      <div class="delta up">▲ Níveis elevados (pagos)</div>
+    </div>
+    <div class="kpi c-orange" style="grid-column:span 1">
+      <div class="kpi-lbl">Estoque (Última Compra)</div>
+      <div class="kpi-val" style="font-size:18px">R$ 27,60M</div>
+      <div class="kpi-sub">R$ 27.602.721,45</div>
+      <div class="delta nt">Diferença vs CM: +R$1,92M</div>
+    </div>
+    <div class="kpi c-blue" style="grid-column:span 1">
+      <div class="kpi-lbl">Compras do Mês</div>
+      <div class="kpi-val" style="font-size:18px">R$ 1,22M</div>
+      <div class="kpi-sub">733 compras · 876 pedidos aprovados</div>
+      <div class="delta dn">▼ Abaixo da média 12M (R$1,62M)</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 3 — ABRIL 2026
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-abr">
+
+  <div class="period-badge pb-abr">📅 Fechamento Abril / 2026</div>
+
+  <div class="alert green">
+    <div class="ai">✅</div>
+    <p><strong>Melhor mês do ano:</strong> Abril foi o mês de maior faturamento consolidado em 2026 até agora (R$ 3,26M). DMMG atingiu R$ 1,20M — seu maior mês no período. YTD crescia +15,65% vs 2025. Carteira de pedidos robusta em R$ 1,27M indicava bom pipeline.</p>
+  </div>
+
+  <div class="sec">KPIs do Mês — Abril 2026</div>
+  <div class="g5">
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">Faturamento Total</div>
+      <div class="kpi-val">R$ 3,26M</div>
+      <div class="kpi-sub">R$ 3.255.036,11</div>
+      <div class="delta up">▲ Melhor mês de 2026</div>
+    </div>
+    <div class="kpi c-blue">
+      <div class="kpi-lbl">MG Freios</div>
+      <div class="kpi-val">R$ 2,06M</div>
+      <div class="kpi-sub">63,3% do total</div>
+      <div class="delta nt">Spec: R$ 255K</div>
+    </div>
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">DMMG</div>
+      <div class="kpi-val">R$ 1,20M</div>
+      <div class="kpi-sub">36,7% do total</div>
+      <div class="delta up">▲ Maior DMMG do ano</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">Vendas do Mês</div>
+      <div class="kpi-val">R$ 3,78M</div>
+      <div class="kpi-sub">R$ 3.776.515,40</div>
+      <div class="delta up">▲ Vendas > Faturamento</div>
+    </div>
+    <div class="kpi c-yellow">
+      <div class="kpi-lbl">Carteira de Pedidos</div>
+      <div class="kpi-val">R$ 1,27M</div>
+      <div class="kpi-sub">DMMG: R$941K · MG: R$324K</div>
+      <div class="delta up">▲ Pipeline saudável</div>
+    </div>
+  </div>
+
+  <div class="g4 mt">
+    <div class="kpi c-purple">
+      <div class="kpi-lbl">A Receber Total</div>
+      <div class="kpi-val">R$ 7,44M</div>
+      <div class="kpi-sub">DMMG R$3,71M · MG R$3,73M</div>
+      <div class="delta wn">≈ 2,3 meses fat.</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">YTD Crescimento Geral</div>
+      <div class="kpi-val">+15,65%</div>
+      <div class="kpi-sub">Jan–Abr 2026 vs 2025</div>
+      <div class="delta up">▲ R$ 12,30M acumulado</div>
+    </div>
+    <div class="kpi c-teal">
+      <div class="kpi-lbl">DMMG YTD Jan–Abr</div>
+      <div class="kpi-val">+55,35%</div>
+      <div class="kpi-sub">R$ 4,54M vs R$ 2,92M</div>
+      <div class="delta up">▲ 118% da meta</div>
+    </div>
+    <div class="kpi c-yellow">
+      <div class="kpi-lbl">MG Freios YTD Jan–Abr</div>
+      <div class="kpi-val">+0,63%</div>
+      <div class="kpi-sub">R$ 7,76M vs R$ 7,72M</div>
+      <div class="delta wn">▲ Quase estável — atenção</div>
+    </div>
+  </div>
+
+  <div class="sec">Comparativo YTD Jan–Abr · Meta × Realizado</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Meta × Realizado Jan–Abr/2026</h3>
+      <div class="sub">% atingido da meta anual pró-rata (4/12)</div>
+      <div style="margin-top:12px">
+        <div class="meta-row">
+          <label><span>Consolidado</span><strong style="color:var(--yellow)">90% · Gap R$ 1,44M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-wn" style="width:90%"></div></div>
+        </div>
+        <div class="meta-row">
+          <label><span>MG Freios</span><strong style="color:var(--red)">78% · Gap R$ 2,14M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-dn" style="width:78%"></div></div>
+        </div>
+        <div class="meta-row" style="margin-bottom:0">
+          <label><span>DMMG</span><strong style="color:var(--teal)">118% ✓ Superou!</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-tl" style="width:100%"></div></div>
+        </div>
+      </div>
+      <canvas id="c-meta-abr" height="150" style="margin-top:18px"></canvas>
+    </div>
+    <div class="cc">
+      <h3>MG Freios — Faturamento por Divisão de Produto (Jan–Abr/26)</h3>
+      <div class="sub">Top 8 divisões de estoque acumulado</div>
+      <canvas id="c-div-abr" height="230"></canvas>
+    </div>
+  </div>
+
+  <div class="sec">Detalhamento por Empresa</div>
+  <div class="g2">
+    <div class="co mg">
+      <h3>🔵 MG Freios — Abril 2026</h3>
+      <div class="sr"><span class="sl">Faturamento Total (com especiais)</span><span class="sv">R$ 2.059.808,00</span></div>
+      <div class="sr"><span class="sl">Produtos MG Freios</span><span class="sv">R$ 1.804.112,63</span></div>
+      <div class="sr"><span class="sl">Produtos Especiais</span><span class="sv">R$ 255.695,37</span></div>
+      <div class="sr"><span class="sl">Vendas do Mês</span><span class="sv">R$ 2.029.955,20</span></div>
+      <div class="sr"><span class="sl">Carteira de Pedidos</span><span class="sv" style="color:var(--yellow)">R$ 324.326,47</span></div>
+      <div class="sr"><span class="sl">A Receber</span><span class="sv">R$ 3.731.109,16</span></div>
+      <div class="sr"><span class="sl">YTD Crescimento (Jan–Abr)</span><span class="sv" style="color:var(--yellow)">+0,63%</span></div>
+      <div class="sr"><span class="sl">Atingimento da Meta Anual</span><span class="sv" style="color:var(--red)">78%</span></div>
+      <div class="sr"><span class="sl">Participação no faturamento do mês</span><span class="sv">63,3%</span></div>
+    </div>
+    <div class="co dm">
+      <h3>🟢 DMMG — Abril 2026</h3>
+      <div class="sr"><span class="sl">Faturamento do Mês</span><span class="sv" style="color:var(--teal)">R$ 1.195.228,11</span></div>
+      <div class="sr"><span class="sl">Vendas do Mês</span><span class="sv">R$ 1.746.560,20</span></div>
+      <div class="sr"><span class="sl">Carteira de Pedidos</span><span class="sv" style="color:var(--green)">R$ 941.407,99</span></div>
+      <div class="sr"><span class="sl">A Receber</span><span class="sv">R$ 3.705.233,49</span></div>
+      <div class="sr"><span class="sl">YTD Crescimento (Jan–Abr)</span><span class="sv" style="color:var(--teal)">+55,35%</span></div>
+      <div class="sr"><span class="sl">Atingimento da Meta Anual</span><span class="sv" style="color:var(--teal)">118% ✓</span></div>
+      <div class="sr"><span class="sl">Participação no faturamento do mês</span><span class="sv" style="color:var(--teal)">36,7%</span></div>
+      <div class="sr"><span class="sl">Vendas &gt; Faturamento (backlog)</span><span class="sv" style="color:var(--green)">+R$ 551K</span></div>
+      <div class="sr"><span class="sl">Média Mensal 2026 (Jan–Abr)</span><span class="sv">R$ 1.133.944</span></div>
+    </div>
+  </div>
+
+  <div class="sec">Caixa — Posição em Abril 2026</div>
+  <div class="g2">
+    <div class="cash">
+      <div class="ci"><span class="cl">💳 Conta Corrente</span><span class="cv" style="color:var(--yellow)">R$ 494.289,65</span></div>
+      <div class="ci"><span class="cl">📈 Aplicações Financeiras</span><span class="cv" style="color:var(--accent)">R$ 503.983,17</span></div>
+      <div class="ci hi"><span class="cl" style="color:var(--text);font-weight:700">💰 Saldo Total</span><span class="cv" style="color:var(--accent);font-size:16px">R$ 998.272,82</span></div>
+      <div class="ci"><span class="cl">📥 A Receber (MG Freios)</span><span class="cv">R$ 3.731.109,16</span></div>
+      <div class="ci"><span class="cl">📥 A Receber (DMMG)</span><span class="cv">R$ 3.705.233,49</span></div>
+      <div class="ci hi2"><span class="cl" style="color:var(--text);font-weight:700">📊 Total a Receber</span><span class="cv" style="color:var(--green);font-size:16px">R$ 7.436.342,65</span></div>
+    </div>
+    <div class="cc">
+      <h3>Vendas por Mês — MG Freios</h3>
+      <div class="sub">Histórico de vendas (pedidos emitidos) da MG Freios</div>
+      <canvas id="c-vendas-abr" height="170"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 3 — MAIO 2026
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-mai">
+
+  <div class="period-badge pb-mai">📅 Fechamento Maio / 2026</div>
+
+  <div class="alert red">
+    <div class="ai">🔴</div>
+    <p><strong>Alerta de reversão:</strong> Maio representou uma quebra de tendência. Após 3 meses acima de R$ 3M, o faturamento recuou para R$ 2,91M. A DMMG caiu −33,9% MoM e a carteira de pedidos encolheu 76%. MG Freios acumula retração de −5,14% vs 2025. Atenção máxima para junho.</p>
+  </div>
+
+  <div class="sec">KPIs do Mês — Maio 2026</div>
+  <div class="g5">
+    <div class="kpi c-blue">
+      <div class="kpi-lbl">Faturamento Total</div>
+      <div class="kpi-val">R$ 2,91M</div>
+      <div class="kpi-sub">R$ 2.910.310,67</div>
+      <div class="delta dn">▼ −10,6% vs Abril</div>
+    </div>
+    <div class="kpi c-red">
+      <div class="kpi-lbl">MG Freios</div>
+      <div class="kpi-val">R$ 2,12M</div>
+      <div class="kpi-sub">72,8% do total</div>
+      <div class="delta up">▲ +2,9% vs Abril</div>
+    </div>
+    <div class="kpi c-red">
+      <div class="kpi-lbl">DMMG</div>
+      <div class="kpi-val">R$ 790K</div>
+      <div class="kpi-sub">27,2% do total</div>
+      <div class="delta dn">▼ −33,9% vs Abril!</div>
+    </div>
+    <div class="kpi c-yellow">
+      <div class="kpi-lbl">Vendas do Mês</div>
+      <div class="kpi-val">R$ 2,61M</div>
+      <div class="kpi-sub">R$ 2.614.674,15</div>
+      <div class="delta dn">▼ −30,8% vs Abril</div>
+    </div>
+    <div class="kpi c-red">
+      <div class="kpi-lbl">Carteira de Pedidos</div>
+      <div class="kpi-val">R$ 300K</div>
+      <div class="kpi-sub">Só MG Freios — DMMG: R$0</div>
+      <div class="delta dn">▼ −76,3% vs Abril!</div>
+    </div>
+  </div>
+
+  <div class="g4 mt">
+    <div class="kpi c-purple">
+      <div class="kpi-lbl">A Receber Total</div>
+      <div class="kpi-val">R$ 7,59M</div>
+      <div class="kpi-sub">MG: R$3,99M · DMMG: R$3,59M</div>
+      <div class="delta wn">+R$ 152K vs Abr</div>
+    </div>
+    <div class="kpi c-red">
+      <div class="kpi-lbl">YTD Crescimento Geral</div>
+      <div class="kpi-val">+7,19%</div>
+      <div class="kpi-sub">Jan–Mai 2026 vs 2025</div>
+      <div class="delta dn">▼ era +15,65% em Abril</div>
+    </div>
+    <div class="kpi c-red">
+      <div class="kpi-lbl">MG Freios YTD</div>
+      <div class="kpi-val">−5,14%</div>
+      <div class="kpi-sub">R$ 9,88M vs R$ 10,42M</div>
+      <div class="delta dn">▼ Virou negativo!</div>
+    </div>
+    <div class="kpi c-green">
+      <div class="kpi-lbl">Caixa Total</div>
+      <div class="kpi-val">R$ 1,08M</div>
+      <div class="kpi-sub">C/C: R$572K + Aplic: R$509K</div>
+      <div class="delta up">▲ +8,3% vs Abril</div>
+    </div>
+  </div>
+
+  <div class="sec">Meta × Realizado e Composição</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Meta × Realizado Jan–Mai/2026</h3>
+      <div class="sub">% atingido da meta anual pró-rata (5/12)</div>
+      <div style="margin-top:12px">
+        <div class="meta-row">
+          <label><span>Consolidado</span><strong style="color:var(--yellow)">89% · Gap R$ 1,97M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-wn" style="width:89%"></div></div>
+        </div>
+        <div class="meta-row">
+          <label><span>MG Freios</span><strong style="color:var(--red)">80% · Gap R$ 2,49M</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-dn" style="width:80%"></div></div>
+        </div>
+        <div class="meta-row" style="margin-bottom:0">
+          <label><span>DMMG</span><strong style="color:var(--teal)">111% ✓</strong></label>
+          <div class="meta-track"><div class="meta-fill mf-tl" style="width:100%"></div></div>
+        </div>
+      </div>
+      <canvas id="c-meta-mai" height="150" style="margin-top:18px"></canvas>
+    </div>
+    <div class="cc">
+      <h3>Mix de Receita — Maio 2026</h3>
+      <div class="sub">Participação por empresa no mês</div>
+      <div class="donut-wrap">
+        <canvas id="c-donut-mai" height="210"></canvas>
+        <div class="donut-center"><div class="dv" style="color:var(--accent)">72,8%</div><div class="dl">MG Freios</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Detalhamento por Empresa</div>
+  <div class="g2">
+    <div class="co mg">
+      <h3>🔵 MG Freios — Maio 2026</h3>
+      <div class="sr"><span class="sl">Faturamento Total (com especiais)</span><span class="sv">R$ 2.119.914,74</span></div>
+      <div class="sr"><span class="sl">Produtos MG Freios</span><span class="sv">R$ 1.746.965,86</span></div>
+      <div class="sr"><span class="sl">Produtos Especiais</span><span class="sv">R$ 372.948,88</span></div>
+      <div class="sr"><span class="sl">Vendas do Mês</span><span class="sv">R$ 2.093.424,32</span></div>
+      <div class="sr"><span class="sl">Carteira de Pedidos</span><span class="sv" style="color:var(--red)">R$ 300.030,63</span></div>
+      <div class="sr"><span class="sl">A Receber</span><span class="sv">R$ 3.993.472,50</span></div>
+      <div class="sr"><span class="sl">YTD Crescimento (Jan–Mai)</span><span class="sv" style="color:var(--red)">−5,14%</span></div>
+      <div class="sr"><span class="sl">Atingimento Meta Anual</span><span class="sv" style="color:var(--red)">80%</span></div>
+      <div class="sr"><span class="sl">Variação vs Abril</span><span class="sv" style="color:var(--green)">+R$ 60.107 (+2,9%)</span></div>
+    </div>
+    <div class="co dm">
+      <h3>🟢 DMMG — Maio 2026</h3>
+      <div class="sr"><span class="sl">Faturamento do Mês</span><span class="sv" style="color:var(--red)">R$ 790.395,93</span></div>
+      <div class="sr"><span class="sl">Vendas do Mês</span><span class="sv">R$ 521.249,83</span></div>
+      <div class="sr"><span class="sl">Carteira de Pedidos</span><span class="sv" style="color:var(--red)">R$ 0 / n.d.</span></div>
+      <div class="sr"><span class="sl">A Receber</span><span class="sv">R$ 3.594.991,91</span></div>
+      <div class="sr"><span class="sl">YTD Crescimento (Jan–Mai)</span><span class="sv" style="color:var(--teal)">+41,30%</span></div>
+      <div class="sr"><span class="sl">Atingimento Meta Anual</span><span class="sv" style="color:var(--teal)">111% ✓</span></div>
+      <div class="sr"><span class="sl">Variação vs Abril</span><span class="sv" style="color:var(--red)">−R$ 404.832 (−33,9%)</span></div>
+      <div class="sr"><span class="sl">Vendas &lt; Faturamento (inversão)</span><span class="sv" style="color:var(--red)">−R$ 269K</span></div>
+      <div class="sr"><span class="sl">Alerta</span><span class="sv" style="color:var(--red);font-size:11px">Backlog zerado</span></div>
+    </div>
+  </div>
+
+  <div class="sec">Top 10 Clientes e Produtos (12 meses)</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Top 10 Clientes por Faturamento</h3>
+      <div class="sub">12 meses — concentração de receita</div>
+      <table class="rt">
+        <thead><tr><th>#</th><th>Cliente</th><th>R$</th><th>%</th><th>Acum.</th></tr></thead>
+        <tbody id="tbl-clients-mai"></tbody>
+      </table>
+    </div>
+    <div class="cc">
+      <h3>Top 10 Produtos por Faturamento</h3>
+      <div class="sub">12 meses — SKUs mais rentáveis</div>
+      <table class="rt">
+        <thead><tr><th>#</th><th>Produto</th><th>R$</th><th>%</th></tr></thead>
+        <tbody id="tbl-prods-mai"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sec">Posição Financeira — Maio 2026</div>
+  <div class="g2">
+    <div class="cash">
+      <div class="ci"><span class="cl">💳 Conta Corrente</span><span class="cv" style="color:var(--teal)">R$ 571.737,32</span></div>
+      <div class="ci"><span class="cl">📈 Aplicações Financeiras</span><span class="cv" style="color:var(--accent)">R$ 508.942,94</span></div>
+      <div class="ci hi"><span class="cl" style="color:var(--text);font-weight:700">💰 Saldo Total</span><span class="cv" style="color:var(--accent);font-size:16px">R$ 1.080.680,26</span></div>
+      <div class="ci"><span class="cl">📦 Estoque (Custo Médio)</span><span class="cv">R$ 25.671.373,20</span></div>
+      <div class="ci"><span class="cl">📦 Estoque (Última Compra)</span><span class="cv">R$ 27.533.532,09</span></div>
+      <div class="ci hi2"><span class="cl" style="color:var(--text);font-weight:700">📊 Total a Receber</span><span class="cv" style="color:var(--green);font-size:16px">R$ 7.588.464,41</span></div>
+    </div>
+    <div class="cc">
+      <h3>Caixa — Histórico Mai/26</h3>
+      <div class="sub">Evolução da posição de caixa</div>
+      <canvas id="c-caixa-mai" height="190"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 4 — COMPARATIVO & INSIGHTS
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-cmp">
+
+  <div class="sec">Painel Comparativo Direto — Abril × Maio 2026</div>
+
+  <div class="alert blue">
+    <div class="ai">📊</div>
+    <p><strong>Leitura estratégica (3 meses):</strong> Março foi o pico do ano (R$3,69M). Abril manteve nível alto (R$3,26M). Maio quebrou a tendência (R$2,91M), puxado pela queda da DMMG −34% MoM. O YTD caiu de +18% em março para +7% em maio. Carteira despencou 76% de abril para maio — risco imediato para junho.</p>
+  </div>
+
+  <!-- COMPARATIVO TABLE 3 colunas -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2)">
+      <div class="cmp-cell hdr">Indicador</div>
+      <div class="cmp-cell hdr">Março/26</div>
+      <div class="cmp-cell hdr">Abril/26</div>
+      <div class="cmp-cell hdr">Maio/26</div>
+      <div class="cmp-cell hdr">Mar→Mai</div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Faturamento Consolidado</div>
+      <div class="cmp-cell num" style="color:var(--purple)">R$ 3.692.217</div>
+      <div class="cmp-cell num" style="color:var(--teal)">R$ 3.255.036</div>
+      <div class="cmp-cell num" style="color:var(--accent)">R$ 2.910.311</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ −21,2%</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl" style="padding-left:28px">↳ MG Freios</div>
+      <div class="cmp-cell num">R$ 2.290.821</div>
+      <div class="cmp-cell num">R$ 2.059.808</div>
+      <div class="cmp-cell num">R$ 2.119.915</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ −7,5%</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl" style="padding-left:28px">↳ DMMG</div>
+      <div class="cmp-cell num" style="color:var(--teal)">R$ 1.401.396</div>
+      <div class="cmp-cell num" style="color:var(--teal)">R$ 1.195.228</div>
+      <div class="cmp-cell num" style="color:var(--red)">R$ 790.396</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ −43,6%</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Vendas do Mês</div>
+      <div class="cmp-cell num">R$ 2.292.370*</div>
+      <div class="cmp-cell num">R$ 3.776.515</div>
+      <div class="cmp-cell num">R$ 2.614.674</div>
+      <div class="cmp-cell num"><span class="arr up">▲ +14,1%*</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Carteira de Pedidos</div>
+      <div class="cmp-cell num" style="color:var(--muted)">n.d.</div>
+      <div class="cmp-cell num" style="color:var(--green)">R$ 1.265.734</div>
+      <div class="cmp-cell num" style="color:var(--red)">R$ 300.031</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ −76,3% ⚠</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Saldo de Caixa</div>
+      <div class="cmp-cell num">R$ 788.116</div>
+      <div class="cmp-cell num">R$ 998.273</div>
+      <div class="cmp-cell num" style="color:var(--green)">R$ 1.080.680</div>
+      <div class="cmp-cell num"><span class="arr up">▲ +37,1%</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">YTD Crescimento Geral</div>
+      <div class="cmp-cell num" style="color:var(--green)">+18,05%</div>
+      <div class="cmp-cell num" style="color:var(--yellow)">+15,65%</div>
+      <div class="cmp-cell num" style="color:var(--red)">+7,19%</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ −10,9 p.p.</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">YTD MG Freios</div>
+      <div class="cmp-cell num" style="color:var(--yellow)">−1,87%</div>
+      <div class="cmp-cell num" style="color:var(--yellow)">+0,63%</div>
+      <div class="cmp-cell num" style="color:var(--red)">−5,14%</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ Deteriorando</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">YTD DMMG</div>
+      <div class="cmp-cell num" style="color:var(--teal)">+80,66%</div>
+      <div class="cmp-cell num" style="color:var(--teal)">+55,35%</div>
+      <div class="cmp-cell num" style="color:var(--teal)">+41,30%</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ −39 p.p. (ainda forte)</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Meta MG Freios</div>
+      <div class="cmp-cell num" style="color:var(--red)">77%</div>
+      <div class="cmp-cell num" style="color:var(--red)">78%</div>
+      <div class="cmp-cell num" style="color:var(--red)">80%</div>
+      <div class="cmp-cell num"><span class="arr up">▲ Melhora lenta</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Meta DMMG</div>
+      <div class="cmp-cell num" style="color:var(--teal)">116%</div>
+      <div class="cmp-cell num" style="color:var(--teal)">118%</div>
+      <div class="cmp-cell num" style="color:var(--teal)">111%</div>
+      <div class="cmp-cell num"><span class="arr dn">▼ Recuou mas ok</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;background:var(--surface2);border-top:1px solid var(--border)">
+      <div class="cmp-cell lbl">Estoque (Custo Médio)</div>
+      <div class="cmp-cell num">R$ 25,69M</div>
+      <div class="cmp-cell num">R$ 25,61M</div>
+      <div class="cmp-cell num">R$ 25,67M</div>
+      <div class="cmp-cell num"><span class="arr eq">≈ Estável</span></div>
+    </div>
+  </div>
+  <p style="font-size:10px;color:var(--muted2);margin-bottom:16px">* Vendas Mar/26 = MG Freios por canal (R$2.292.370). Vendas DMMG de março não disponíveis nos arquivos.</p>
+
+  <div class="sec">Evolução Comparativa — Gráficos</div>
+  <div class="g2">
+    <div class="cc">
+      <h3>Faturamento Abr × Mai por Empresa</h3>
+      <div class="sub">Variação mês a mês</div>
+      <canvas id="c-cmp-fat" height="200"></canvas>
+    </div>
+    <div class="cc">
+      <h3>Evolução do YTD — Crescimento % Acumulado</h3>
+      <div class="sub">Como o crescimento variou a cada mês de 2026</div>
+      <canvas id="c-cmp-ytd" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="sec">Insights Estratégicos — 8 Pontos-Chave</div>
+  <div class="g3">
+    <div class="ic ic-red">
+      <div class="ih"><div class="ii">🔴</div><div class="it">DMMG em Queda Abrupta</div></div>
+      <div class="ib">A DMMG caiu <strong>−33,9% MoM</strong> em maio (de R$1,20M para R$790K). As vendas do mês também caíram para R$521K — <strong>abaixo do faturamento</strong>, o que indica que o backlog foi zerado. É o principal driver da queda consolidada.</div>
+    </div>
+    <div class="ic ic-red">
+      <div class="ih"><div class="ii">⚠️</div><div class="it">Carteira Despencou 76%</div></div>
+      <div class="ib">A carteira de pedidos caiu de <strong>R$ 1,27M</strong> (abril) para <strong>R$ 300K</strong> (maio) — uma queda de 76%. Com a DMMG sem backlog e MG Freios com carteira mínima, <strong>junho está em risco</strong> sem ação imediata.</div>
+    </div>
+    <div class="ic ic-red">
+      <div class="ih"><div class="ii">📉</div><div class="it">MG Freios Acumula Retração</div></div>
+      <div class="ib">Em abril, o YTD da MG Freios ainda era levemente positivo (+0,63%). Em maio, <strong>virou −5,14%</strong>. Gap de R$ 2,49M para a meta anual. Os números de maio foram melhores que abril para MG, mas insuficientes para reverter o acumulado.</div>
+    </div>
+    <div class="ic ic-yellow">
+      <div class="ih"><div class="ii">📊</div><div class="it">Crescimento YTD Caindo Rápido</div></div>
+      <div class="ib">O crescimento acumulado caiu de <strong>+15,65%</strong> (Janeiro–Abril) para <strong>+7,19%</strong> (Janeiro–Maio) — quase pela metade em 1 mês. Isso significa que maio foi o pior mês relativo de 2026, puxando toda a média para baixo.</div>
+    </div>
+    <div class="ic ic-teal">
+      <div class="ih"><div class="ii">🚀</div><div class="it">DMMG Ainda Supera a Meta</div></div>
+      <div class="ib">Apesar da queda em maio, a DMMG acumula <strong>+41,30%</strong> de crescimento e <strong>111% da meta anual</strong>. O resultado de abril (R$1,20M) foi excepcional. O ponto de atenção é garantir que o patamar médio se mantenha acima de R$800K–R$900K/mês.</div>
+    </div>
+    <div class="ic ic-green">
+      <div class="ih"><div class="ii">💰</div><div class="it">Caixa no Melhor Nível do Ano</div></div>
+      <div class="ib">A posição de caixa de <strong>R$ 1,08M</strong> em maio é a mais alta dos últimos 14 meses, com R$509K em aplicações financeiras. Sinal de saúde financeira positiva que pode financiar iniciativas estratégicas — como importação de novas linhas.</div>
+    </div>
+    <div class="ic ic-purple">
+      <div class="ih"><div class="ii">💸</div><div class="it">Recebíveis Crescentes</div></div>
+      <div class="ib">A Receber passou de <strong>R$ 7,44M</strong> (abril) para <strong>R$ 7,59M</strong> (maio), enquanto o faturamento caiu. Isso indica acumulação de recebíveis — risco de inadimplência crescente e capital de giro comprometido. <strong>PMR provavelmente acima de 75 dias</strong>.</div>
+    </div>
+    <div class="ic ic-orange">
+      <div class="ih"><div class="ii">📦</div><div class="it">Estoque Elevado e Pagos</div></div>
+      <div class="ib">Estoque total de <strong>R$ 25,7M</strong> (custo médio) — cresceu vs abril (R$25,6M). Com estoques pagos elevados e caixa positivo, a empresa tem condições de executar a estratégia de <strong>importação de novas linhas</strong> conforme identificado pela gestão.</div>
+    </div>
+  </div>
+
+  <div class="sec">Recomendações Estratégicas — Prioridades para o 2º Semestre</div>
+  <div class="g2">
+    <div class="rc">
+      <div class="rc-num">01</div>
+      <div>
+        <div class="rc-title" style="color:var(--red)">🚨 Emergência: Recompor Carteira DMMG</div>
+        <div class="rc-body">A carteira da DMMG zerou em maio. Isso é o sinal mais crítico do fechamento. Investigar imediatamente: foi sazonalidade, perda de clientes ou problema operacional? Acionar equipe comercial para gerar novos pedidos com urgência para as próximas 2–4 semanas.</div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-num">02</div>
+      <div>
+        <div class="rc-title" style="color:var(--red)">Plano de Recuperação MG Freios</div>
+        <div class="rc-body">MG Freios precisa crescer ~R$ 415K/mês acima do patamar atual para fechar o gap da meta. Prioridades: recuperar clientes inativos, revisar tabela de preços, reforçar esforço comercial nos top canais (Reimar, Venda Direta, Morenorte) e ampliar prospecção.</div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-num">03</div>
+      <div>
+        <div class="rc-title" style="color:var(--yellow)">Gestão Ativa de Recebíveis</div>
+        <div class="rc-body">R$ 7,59M a receber com faturamento em queda significa ciclo de caixa deteriorando. Implementar follow-up sistemático de cobranças, revisar política de crédito e negociar antecipações ou descontos por pagamento à vista com os maiores devedores.</div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-num">04</div>
+      <div>
+        <div class="rc-title" style="color:var(--teal)">Auditar Capacidade DMMG</div>
+        <div class="rc-body">Antes que o problema da DMMG se agrave, é preciso entender a causa da queda de 34% em maio. Se for capacidade produtiva, investir já. Se for comercial, reforçar o time. A DMMG cresceu 41% no ano — não pode perder momentum.</div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-num">05</div>
+      <div>
+        <div class="rc-title" style="color:var(--accent)">Diversificar Base de Clientes MG Freios</div>
+        <div class="rc-body">Top 3 clientes (Jacto + Rede Ancora + Muzzupappa) concentram ~17% da receita de 12 meses. Reduzir dependência com expansão geográfica, novos segmentos e ativação dos canais de representação com menor desempenho atual.</div>
+      </div>
+    </div>
+    <div class="rc">
+      <div class="rc-num">06</div>
+      <div>
+        <div class="rc-title" style="color:var(--green)">Aproveitar Saúde Financeira para Investir</div>
+        <div class="rc-body">Caixa de R$1,08M + estoque de R$25,7M + recebíveis de R$7,6M formam uma base financeira sólida. O momento é propício para avaliar a importação de novas linhas de produtos — mas com análise rigorosa de capital de giro e ROI projetado antes do compromisso.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Dados Complementares Necessários para Análise Completa</div>
+  <div class="g3">
+    <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--yellow);border-radius:10px">
+      <strong style="font-size:12px">Margem Bruta e CMV</strong>
+      <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">Essencial para avaliar se o crescimento de receita gera lucro real. Sem margens, não é possível priorizar produtos ou clientes por rentabilidade.</p>
+    </div>
+    <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--yellow);border-radius:10px">
+      <strong style="font-size:12px">Aging de Recebíveis (Vencido vs Vincendo)</strong>
+      <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">Com R$7,59M a receber, quanto está vencido? Qual é a taxa de inadimplência? Sem isso, o risco financeiro real não pode ser avaliado.</p>
+    </div>
+    <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px">
+      <strong style="font-size:12px">Causa da Queda DMMG em Maio</strong>
+      <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">É sazonalidade, perda de clientes específicos, parada operacional ou redução de demanda? Essa é a pergunta mais urgente do fechamento.</p>
+    </div>
+    <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px">
+      <strong style="font-size:12px">Projeção de Junho (Carteira Atual)</strong>
+      <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">Com carteira de R$300K e backlog DMMG zerado, qual é o faturamento projetado para junho? É preciso agir antes de ter o número ruim.</p>
+    </div>
+    <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted2);border-radius:10px">
+      <strong style="font-size:12px">Eficiência de Entrega por Empresa</strong>
+      <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">Os dados de eficiência (80–90%) não estão segregados por empresa. Qual é o SLA individual da DMMG e da MG Freios?</p>
+    </div>
+    <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--muted2);border-radius:10px">
+      <strong style="font-size:12px">Número de Clientes Ativos vs. Inativos</strong>
+      <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5">Para entender se a retração de MG Freios é por perda de clientes ou redução de ticket médio — duas causas com soluções completamente diferentes.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Dashboard Executivo · MG Freios + DMMG (TECMG) · Fechamentos Março, Abril e Maio / 2026</span>
+  <span>Dados extraídos dos arquivos de fechamento mensal · Tendência YTD: Mar (+18%) → Abr (+15,6%) → Mai (+7,2%)</span>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  TABS
+// ─────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const idx = {visao:0, mar:1, abr:2, mai:3, cmp:4}[name];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  // lazy-init charts
+  if (name === 'visao' && !window._initVisao) { initVisao(); window._initVisao=true; }
+  if (name === 'mar'   && !window._initMar)   { initMar();   window._initMar=true; }
+  if (name === 'abr'   && !window._initAbr)   { initAbr();   window._initAbr=true; }
+  if (name === 'mai'   && !window._initMai)   { initMai();   window._initMai=true; }
+  if (name === 'cmp'   && !window._initCmp)   { initCmp();   window._initCmp=true; }
+}
+
+// ─────────────────────────────────────────────
+//  SHARED DATA
+// ─────────────────────────────────────────────
+const MES = ['Jan/25','Fev/25','Mar/25','Abr/25','Mai/25','Jan/26','Fev/26','Mar/26','Abr/26','Mai/26'];
+const MG  = [1904114.74,2007730.80,1900661.19,1902661.61,2704229.14,1692310.90,1720588.78,2290820.86,2059808.00,2119914.74];
+const DM  = [809216.94,471201.05,568637.36,1070615.23,849798.71,611101.85,1328048.97,1401395.94,1195228.11,790395.93];
+const TOT = MES.map((_,i)=>MG[i]+DM[i]);
+
+const CAIXA_L  = ['Abr/25','Mai/25','Jun/25','Jul/25','Ago/25','Set/25','Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26','Abr/26','Mai/26'];
+const CAIXA_CC = [790221.75,375934.93,120.50,246226.54,1328610.26,1280103.68,434800.76,281106.34,297876.20,67191.10,190354.55,388115.88,494289.65,571737.32];
+const CAIXA_AP = [0,0,0,0,0,0,324349.78,0,0,0,0,400000,503983.17,508942.94];
+const CAIXA_TOT= CAIXA_L.map((_,i)=>CAIXA_CC[i]+CAIXA_AP[i]);
+
+const defScales = (cb=v=>v)=>({
+  x:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'rgba(39,44,71,.7)'}},
+  y:{ticks:{color:'#8892b0',font:{size:10},callback:cb},grid:{color:'rgba(39,44,71,.7)'}}
+});
+const defLeg = {labels:{color:'#8892b0',font:{size:11}}};
+
+// ─────────────────────────────────────────────
+//  VISÃO GERAL
+// ─────────────────────────────────────────────
+function initVisao(){
+  new Chart('c-geral-fat',{type:'bar',data:{labels:MES,datasets:[
+    {label:'MG Freios',data:MG,backgroundColor:'rgba(79,142,247,.75)',borderRadius:3,stack:'s'},
+    {label:'DMMG',data:DM,backgroundColor:'rgba(20,184,166,.75)',borderRadius:3,stack:'s'}
+  ]},options:{responsive:true,plugins:{legend:defLeg},scales:{
+    x:{...defScales().x,stacked:true},
+    y:{...defScales(v=>'R$'+(v/1e6).toFixed(1)+'M').y,stacked:true}
+  }}});
+
+  new Chart('c-mix',{type:'bar',data:{labels:MES,datasets:[
+    {label:'MG Freios %',data:MG.map((_,i)=>+(MG[i]/TOT[i]*100).toFixed(1)),backgroundColor:'rgba(79,142,247,.7)',borderRadius:3,stack:'m'},
+    {label:'DMMG %',data:DM.map((_,i)=>+(DM[i]/TOT[i]*100).toFixed(1)),backgroundColor:'rgba(20,184,166,.7)',borderRadius:3,stack:'m'}
+  ]},options:{responsive:true,plugins:{legend:defLeg},scales:{
+    x:{...defScales().x,stacked:true},
+    y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(39,44,71,.7)'},stacked:true,max:100}
+  }}});
+
+  new Chart('c-meta-geral',{type:'bar',data:{labels:['Consolidado','MG Freios','DMMG'],datasets:[
+    {label:'Meta pró-rata',data:[17175000*5/12,12375000*5/12,4800000*5/12],backgroundColor:'rgba(136,146,176,.25)',borderRadius:4},
+    {label:'Realizado',data:[15209614.08,9883443.28,5326170.80],backgroundColor:['rgba(245,158,11,.75)','rgba(239,68,68,.75)','rgba(20,184,166,.75)'],borderRadius:4}
+  ]},options:{responsive:true,indexAxis:'y',plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:10},callback:v=>'R$'+(v/1e6).toFixed(1)+'M'},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:11}},grid:{color:'rgba(39,44,71,.7)'}}
+  }}});
+
+  new Chart('c-caixa-geral',{type:'bar',data:{labels:CAIXA_L,datasets:[
+    {label:'C/C',data:CAIXA_CC,backgroundColor:'rgba(245,158,11,.7)',borderRadius:3,stack:'c'},
+    {label:'Aplicações',data:CAIXA_AP,backgroundColor:'rgba(79,142,247,.7)',borderRadius:3,stack:'c'},
+    {type:'line',label:'Saldo Total',data:CAIXA_TOT,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.08)',pointRadius:3,pointBackgroundColor:'#22c55e',tension:.3,fill:false}
+  ]},options:{responsive:true,plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:9}},grid:{color:'rgba(39,44,71,.7)'},stacked:true},
+    y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>'R$'+(v/1e3).toFixed(0)+'K'},grid:{color:'rgba(39,44,71,.7)'},stacked:true}
+  }}});
+}
+
+// ─────────────────────────────────────────────
+//  MARÇO
+// ─────────────────────────────────────────────
+function initMar(){
+  // Donut
+  new Chart('c-donut-mar',{type:'doughnut',data:{
+    labels:['MG Freios (62,0%)','DMMG (38,0%)'],
+    datasets:[{data:[62.0,38.0],backgroundColor:['rgba(168,85,247,.8)','rgba(20,184,166,.8)'],borderWidth:0,hoverOffset:6}]
+  },options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{color:'#8892b0',font:{size:11},padding:12}}}}});
+
+  // Meta
+  new Chart('c-meta-mar',{type:'bar',data:{labels:['Consolidado','MG Freios','DMMG'],datasets:[
+    {label:'Meta pró-rata',data:[10305000*3/12,7425000*3/12,2880000*3/12],backgroundColor:'rgba(136,146,176,.25)',borderRadius:4},
+    {label:'Realizado',data:[9044267.30,5703720.54,3340546.76],backgroundColor:['rgba(245,158,11,.75)','rgba(239,68,68,.75)','rgba(20,184,166,.75)'],borderRadius:4}
+  ]},options:{responsive:true,indexAxis:'y',plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:10},callback:v=>'R$'+(v/1e6).toFixed(1)+'M'},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:11}},grid:{color:'rgba(39,44,71,.7)'}}
+  }}});
+
+  // Canal de vendas Mar
+  const canais=['Expansão Internacional','Venda Direta','Morenorte','Diffuse','Luis Alonso','U.S. Monteiro','J.T.F. Comercio','Reimar Rep.','E&M Rep.','Coselca Rep.'];
+  const canaisVals=[267347.28,215186.36,165753.41,127000.64,123893.13,112389.97,111019.82,104972.36,82726.00,79167.67];
+  new Chart('c-canal-mar',{type:'bar',data:{
+    labels:canais,
+    datasets:[{label:'Vendas',data:canaisVals,backgroundColor:'rgba(168,85,247,.7)',borderRadius:4}]
+  },options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:9},callback:v=>'R$'+(v/1e3).toFixed(0)+'K'},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'rgba(39,44,71,.7)'}}
+  }}});
+
+  // Divisões Mar (acumulado Jan-Mar 2026)
+  const divL=['Pinça de freio','Sapata de freio','Reparo p/ pistão','Peças Especiais','Conj. freio compl.','Espelho de roda','Suporte pinça','Pino pinça'];
+  const divJan=[536315.69,392186.43,152782.82,144593.34,88164.25,16310.30,56083.51,60563.87];
+  const divFev=[496529.28,375565.93,164667.53,251708.12,93198.62,14475.44,60934.91,57874.68];
+  const divMar=[795169.23,489392.28,207530.10,64273.80,161662.47,118389.03,107720.81,75435.18];
+  new Chart('c-div-mar',{type:'bar',data:{
+    labels:divL,
+    datasets:[
+      {label:'Jan/26',data:divJan,backgroundColor:'rgba(168,85,247,.35)',borderRadius:2,stack:'d'},
+      {label:'Fev/26',data:divFev,backgroundColor:'rgba(168,85,247,.6)',borderRadius:2,stack:'d'},
+      {label:'Mar/26',data:divMar,backgroundColor:'rgba(168,85,247,.9)',borderRadius:2,stack:'d'}
+    ]
+  },options:{responsive:true,indexAxis:'y',plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}}},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:9},callback:v=>'R$'+(v/1e3).toFixed(0)+'K'},grid:{color:'rgba(39,44,71,.7)'},stacked:true},
+    y:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'rgba(39,44,71,.7)'},stacked:true}
+  }}});
+}
+
+// ─────────────────────────────────────────────
+//  ABRIL
+// ─────────────────────────────────────────────
+function initAbr(){
+  new Chart('c-meta-abr',{type:'bar',data:{labels:['Consolidado','MG Freios','DMMG'],datasets:[
+    {label:'Meta pró-rata',data:[13740000*4/12,9900000*4/12,3840000*4/12],backgroundColor:'rgba(136,146,176,.25)',borderRadius:4},
+    {label:'Realizado',data:[12299303.41,7763528.54,4535774.87],backgroundColor:['rgba(245,158,11,.75)','rgba(239,68,68,.75)','rgba(20,184,166,.75)'],borderRadius:4}
+  ]},options:{responsive:true,indexAxis:'y',plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:10},callback:v=>'R$'+(v/1e6).toFixed(1)+'M'},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:11}},grid:{color:'rgba(39,44,71,.7)'}}
+  }}});
+
+  const divLabels=['Pinça de freio','Sapata de freio','Peças Especiais','Reparo pinça/pistão','Conj. freio completo','Suporte pinça','Pino pinça','Espelho de roda'];
+  const divData=[
+    [536315.69,496529.28,795169.23,660909.15],
+    [392186.43,375565.93,489392.28,461297.97],
+    [144593.34,251708.12,64273.80,252123.59],
+    [152782.82,164667.53,207530.10,176950.83],
+    [88164.25,93198.62,161662.47,93239.83],
+    [64764.56,53653.75,107720.81,80119.06],
+    [57558.13,55003.67,75435.18,76944.39],
+    [66649.12,39111.53,118389.03,47066.97]
+  ];
+  const totDiv=divData.map(d=>d.reduce((a,b)=>a+b,0));
+  new Chart('c-div-abr',{type:'bar',data:{
+    labels:divLabels,
+    datasets:[
+      {label:'Jan',data:divData.map(d=>d[0]),backgroundColor:'rgba(79,142,247,.4)',borderRadius:2},
+      {label:'Fev',data:divData.map(d=>d[1]),backgroundColor:'rgba(79,142,247,.55)',borderRadius:2},
+      {label:'Mar',data:divData.map(d=>d[2]),backgroundColor:'rgba(79,142,247,.7)',borderRadius:2},
+      {label:'Abr',data:divData.map(d=>d[3]),backgroundColor:'rgba(79,142,247,.9)',borderRadius:2}
+    ]
+  },options:{responsive:true,indexAxis:'y',plugins:{legend:{labels:{color:'#8892b0',font:{size:10}}}},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:9},callback:v=>'R$'+(v/1e3).toFixed(0)+'K'},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:10}},grid:{color:'rgba(39,44,71,.7)'}}
+  }}});
+
+  const VENDAS_L=['Abr/25','Mai/25','Jun/25','Jul/25','Ago/25','Set/25','Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26','Abr/26'];
+  const VENDAS_V=[1800000,2600000,2000000,2000000,2000000,1700000,1800000,1500000,1100000,1600000,1600000,2400000,2029955.20];
+  new Chart('c-vendas-abr',{type:'bar',data:{labels:VENDAS_L,datasets:[
+    {label:'Vendas MG Freios',data:VENDAS_V,backgroundColor:'rgba(20,184,166,.65)',borderRadius:3}
+  ]},options:{responsive:true,plugins:{legend:defLeg},scales:defScales(v=>'R$'+(v/1e6).toFixed(1)+'M')}});
+}
+
+// ─────────────────────────────────────────────
+//  MAIO
+// ─────────────────────────────────────────────
+function initMai(){
+  new Chart('c-donut-mai',{type:'doughnut',data:{
+    labels:['MG Freios (72,8%)','DMMG (27,2%)'],
+    datasets:[{data:[72.8,27.2],backgroundColor:['rgba(79,142,247,.8)','rgba(20,184,166,.8)'],borderWidth:0,hoverOffset:6}]
+  },options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{color:'#8892b0',font:{size:11},padding:12}}}}});
+
+  new Chart('c-meta-mai',{type:'bar',data:{labels:['Consolidado','MG Freios','DMMG'],datasets:[
+    {label:'Meta pró-rata',data:[17175000*5/12,12375000*5/12,4800000*5/12],backgroundColor:'rgba(136,146,176,.25)',borderRadius:4},
+    {label:'Realizado',data:[15209614.08,9883443.28,5326170.80],backgroundColor:['rgba(245,158,11,.75)','rgba(239,68,68,.75)','rgba(20,184,166,.75)'],borderRadius:4}
+  ]},options:{responsive:true,indexAxis:'y',plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:10},callback:v=>'R$'+(v/1e6).toFixed(1)+'M'},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:11}},grid:{color:'rgba(39,44,71,.7)'}}
+  }}});
+
+  new Chart('c-caixa-mai',{type:'bar',data:{labels:CAIXA_L,datasets:[
+    {label:'C/C',data:CAIXA_CC,backgroundColor:'rgba(245,158,11,.65)',borderRadius:3,stack:'c'},
+    {label:'Aplicações',data:CAIXA_AP,backgroundColor:'rgba(79,142,247,.65)',borderRadius:3,stack:'c'},
+    {type:'line',label:'Total',data:CAIXA_TOT,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.08)',pointRadius:3,pointBackgroundColor:'#22c55e',tension:.3,fill:false}
+  ]},options:{responsive:true,plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:9}},grid:{color:'rgba(39,44,71,.7)'},stacked:true},
+    y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>'R$'+(v/1e3).toFixed(0)+'K'},grid:{color:'rgba(39,44,71,.7)'},stacked:true}
+  }}});
+
+  const cl=[
+    {n:'Máquinas Agrícolas Jacto S.A.',v:815328.68,p:8.44,c:8.44},
+    {n:'Rede Ancora MT Importadora',v:554965.21,p:5.74,c:14.18},
+    {n:'Muzzupappa José Eduardo',v:267347.28,p:2.77,c:16.94},
+    {n:'Fontaine International do Brasil',v:247856.10,p:2.56,c:19.51},
+    {n:'Odapel Distribuidora SP',v:229081.69,p:2.37,c:21.88},
+    {n:'Pemaza Distribuidora A.P.',v:213173.85,p:2.21,c:24.08},
+    {n:'PMZ Distribuidora S.A.',v:166585.60,p:1.72,c:25.81},
+    {n:'Luis Alonso Gervazio',v:164584.79,p:1.70,c:27.51},
+    {n:'Renavi Distribuidora',v:152142.51,p:1.57,c:29.08},
+    {n:'JPA Distrib. de Peças Auto.',v:138480.45,p:1.43,c:30.52}
+  ];
+  const tb=document.getElementById('tbl-clients-mai');
+  cl.forEach((c,i)=>{
+    const w=Math.round(c.p/8.44*90);
+    tb.innerHTML+=`<tr><td class="rn">${i+1}</td><td style="font-size:11px">${c.n}</td><td style="font-weight:700;white-space:nowrap;font-size:12px">R$${(c.v/1000).toFixed(0)}K</td><td><div class="bar-cell"><div class="bar" style="width:${w}px;background:rgba(79,142,247,.7)"></div><span style="font-size:10px;color:var(--muted)">${c.p}%</span></div></td><td style="color:var(--muted2);font-size:10px">${c.c}%</td></tr>`;
+  });
+
+  const pr=[
+    {c:'MG-3020',n:'Pinça de freio',v:605858.23,p:6.15},
+    {c:'MG-577',n:'Jogo de sapatas',v:334328.67,p:3.39},
+    {c:'MG-293',n:'Jogo de sapatas',v:302056.81,p:3.07},
+    {c:'MG-4026',n:'Reparo completo',v:244807.68,p:2.49},
+    {c:'MG-3015',n:'Pinça de freio',v:211260.88,p:2.15},
+    {c:'MG-615',n:'Jogo de sapatas',v:179027.66,p:1.82},
+    {c:'MG-570',n:'Jogo de sapatas',v:131323.39,p:1.33},
+    {c:'MG-3002',n:'Produto',v:126250.85,p:1.28},
+    {c:'MG-576',n:'Jogo de sapatas',v:121537.54,p:1.23},
+    {c:'MG-907',n:'Produto',v:120696.04,p:1.23}
+  ];
+  const tp=document.getElementById('tbl-prods-mai');
+  pr.forEach((p,i)=>{
+    const w=Math.round(p.p/6.15*90);
+    tp.innerHTML+=`<tr><td class="rn">${i+1}</td><td><strong style="font-size:11px">${p.c}</strong><br><span style="font-size:10px;color:var(--muted)">${p.n}</span></td><td style="font-weight:700;white-space:nowrap;font-size:12px">R$${(p.v/1000).toFixed(0)}K</td><td><div class="bar-cell"><div class="bar" style="width:${w}px;background:rgba(20,184,166,.7)"></div><span style="font-size:10px;color:var(--muted)">${p.p}%</span></div></td></tr>`;
+  });
+}
+
+// ─────────────────────────────────────────────
+//  COMPARATIVO
+// ─────────────────────────────────────────────
+function initCmp(){
+  new Chart('c-cmp-fat',{type:'bar',data:{
+    labels:['MG Freios','DMMG','Consolidado'],
+    datasets:[
+      {label:'Março/26',data:[2290820.86,1401395.94,3692216.80],backgroundColor:'rgba(168,85,247,.6)',borderRadius:4},
+      {label:'Abril/26',data:[2059808,1195228.11,3255036.11],backgroundColor:'rgba(20,184,166,.7)',borderRadius:4},
+      {label:'Maio/26',data:[2119914.74,790395.93,2910310.67],backgroundColor:'rgba(79,142,247,.7)',borderRadius:4}
+    ]
+  },options:{responsive:true,plugins:{legend:defLeg},scales:defScales(v=>'R$'+(v/1e6).toFixed(2)+'M')}});
+
+  new Chart('c-cmp-ytd',{type:'line',data:{
+    labels:['Jan/26','Fev/26','Mar/26','Abr/26','Mai/26'],
+    datasets:[
+      {label:'Consolidado YTD %',data:[null,null,18.05,15.65,7.19],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.1)',pointRadius:5,pointBackgroundColor:'#4f8ef7',tension:.3,fill:true},
+      {label:'MG Freios YTD %',data:[null,null,-1.87,0.63,-5.14],borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.08)',pointRadius:5,pointBackgroundColor:'#ef4444',tension:.3,fill:true},
+      {label:'DMMG YTD %',data:[null,null,80.66,55.35,41.30],borderColor:'#14b8a6',backgroundColor:'rgba(20,184,166,.08)',pointRadius:5,pointBackgroundColor:'#14b8a6',tension:.3,fill:true}
+    ]
+  },options:{responsive:true,plugins:{legend:defLeg},scales:{
+    x:{ticks:{color:'#8892b0',font:{size:11}},grid:{color:'rgba(39,44,71,.7)'}},
+    y:{ticks:{color:'#8892b0',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(39,44,71,.7)'},suggestedMin:-10}
+  }}});
+}
+
+// init visão geral on load
+window.addEventListener('load',()=>{ initVisao(); window._initVisao=true; });
+</script>
+</body>
+</html>
